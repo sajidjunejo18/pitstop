@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { doc, onSnapshot } from "firebase/firestore";
 import { db, useUser } from "@/lib/firebase";
+import { mediaUrl } from "@/lib/media";
 import { skillLabel } from "@/lib/skills";
 import { partTypeLabel } from "@/lib/partTypes";
 import type { Post } from "@/lib/types";
@@ -50,8 +51,10 @@ export default function PostPage() {
         {post.photos.length > 0 && (
           <div className="mt-4 flex flex-wrap gap-2">
             {post.photos.map((url) => (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img key={url} src={url} alt="" className="h-28 w-28 rounded-md object-cover" />
+              <a key={url} href={url} target="_blank" rel="noreferrer">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={mediaUrl(url, { width: 112 })} alt="" loading="lazy" decoding="async" width={112} height={112} className="h-28 w-28 rounded-md object-cover" />
+              </a>
             ))}
           </div>
         )}

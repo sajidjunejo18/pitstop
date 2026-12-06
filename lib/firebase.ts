@@ -1,5 +1,5 @@
 // Client-side Firebase. Owned by Part A.
-// Exports: auth, db, storage, signInWithGoogle, signOutUser, useUser().
+// Exports: auth, db, signInWithGoogle, signOutUser, useUser().
 
 import { useEffect, useState } from "react";
 import { getApp, getApps, initializeApp } from "firebase/app";
@@ -12,7 +12,6 @@ import {
   type User,
 } from "firebase/auth";
 import { doc, getFirestore, onSnapshot } from "firebase/firestore";
-import { getStorage } from "firebase/storage";
 import type { UserProfile } from "./types";
 import { PUBLIC_FIREBASE_CONFIG } from "./firebase-public-config";
 
@@ -40,7 +39,6 @@ const app = getApps().length
 
 export const auth = getAuth(app);
 export const db = getFirestore(app);
-export const storage = getStorage(app);
 
 export async function signInWithGoogle() {
   await signInWithPopup(auth, new GoogleAuthProvider());

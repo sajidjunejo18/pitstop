@@ -27,6 +27,8 @@ npm run demo-setup
 
 This gives account **C** a verified store, *PitStop Demo Parts*, with 3 products (incl. a Ninja 400 headlight), and gives account **B** 3 reviews and a 4.7 rating.
 
+Product photos: run `npm run seed-media` once (needs the Cloudflare R2 variables, see FIREBASE-SETUP.md §4) before `npm run seed` / `npm run demo-setup`, so seeded products show photos.
+
 Optional reset of the demo data (stores, products, threads, the sample requests): `npm run seed`.
 
 ## 3. The 3-minute demo
@@ -59,4 +61,4 @@ Window C → **Billing**: *Store placement Rs. 2,000 + 3 products × Rs. 50 = Rs
 
 - **AI Bike Assistant** — shows a "coming soon" page.
 - **"Someone already asked this"** — needs the Claude key (only on Vercel).
-- **Photo uploads** — need Firebase's Blaze plan; products show a part-type tile instead.
+- **Review videos** — store owners can attach one short video (≤ 60 s) per product; it plays as an MP4. Adaptive streaming (Cloudflare Stream) is the next step.

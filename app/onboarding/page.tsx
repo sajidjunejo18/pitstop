@@ -5,7 +5,8 @@ import type { User } from "firebase/auth";
 import { useRouter } from "next/navigation";
 import { doc, setDoc } from "firebase/firestore";
 import { db, useUser } from "@/lib/firebase";
-import { uploadImage } from "@/lib/upload";
+import { uploadImages } from "@/lib/upload";
+import { mediaUrl } from "@/lib/media";
 import { SKILLS } from "@/lib/skills";
 import { BRANDS, CITIES, ROLES, normalizeWhatsapp, type Role, type UserProfile } from "@/lib/types";
 
@@ -47,9 +48,7 @@ function OnboardingForm({ authUser, profile }: { authUser: User; profile: UserPr
     setUploading(true);
     setError("");
     try {
-      const urls = await Promise.all(
-        picked.map((file) => uploadImage(file, "portfolio", authUser.uid)),
-      );
+      const urls = await uploadImages(picked, "portfolio");
       setPortfolio((p) => [...p, ...urls]);
     } catch (e) {
       setError(`Photo upload failed: ${(e as Error).message}`);
@@ -160,7 +159,7 @@ function OnboardingForm({ authUser, profile }: { authUser: User; profile: UserPr
               {portfolio.map((url) => (
                 <div key={url} className="relative">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={url} alt="" className="h-20 w-20 rounded-md object-cover" />
+                  <img src={mediaUrl(url, { width: 80 })} alt="" className="h-20 w-20 rounded-md object-cover" />
                   <button
                     type="button"
                     onClick={() => setPortfolio((p) => p.filter((u) => u !== url))}

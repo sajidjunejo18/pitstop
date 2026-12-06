@@ -1,8 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { getDownloadURL, ref, uploadBytes } from "firebase/storage";
-import { storage } from "@/lib/firebase";
 import { getPricing } from "@/lib/billing-store";
 import { DEFAULT_PRICING, type Pricing } from "@/lib/store-types";
 
@@ -17,15 +15,4 @@ export function usePricing(): Pricing {
     };
   }, []);
   return pricing;
-}
-
-/** Uploads images to Firebase Storage under `folder/` and returns their download URLs. */
-export async function uploadImages(files: File[], folder: string): Promise<string[]> {
-  return Promise.all(
-    files.map(async (file) => {
-      const r = ref(storage, `${folder}/${Date.now()}-${file.name.replace(/[^\w.-]/g, "_")}`);
-      await uploadBytes(r, file);
-      return getDownloadURL(r);
-    }),
-  );
 }

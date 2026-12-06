@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { collection, doc, getCountFromServer, getDoc, getDocs, orderBy, query, where } from "firebase/firestore";
 import { db } from "@/lib/firebase";
+import { mediaUrl } from "@/lib/media";
 import { skillLabel } from "@/lib/skills";
 import type { UserProfile } from "@/lib/types";
 import { Badge, Card, Stars } from "@/components/shell/ui";
@@ -78,7 +79,7 @@ export default function ProviderPage() {
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
             {(provider.portfolio ?? []).map((url) => (
               // eslint-disable-next-line @next/next/no-img-element
-              <img key={url} src={url} alt="" className="aspect-square w-full rounded-md object-cover" />
+              <img key={url} src={mediaUrl(url, { width: 320 })} alt="" loading="lazy" decoding="async" width={320} height={320} className="aspect-square w-full rounded-md object-cover" />
             ))}
           </div>
         </div>

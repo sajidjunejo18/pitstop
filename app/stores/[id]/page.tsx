@@ -1,10 +1,11 @@
-/* eslint-disable @next/next/no-img-element -- store logo from a Firebase Storage URL */
+/* eslint-disable @next/next/no-img-element -- store logo from an R2 media URL */
 "use client";
 
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { collection, doc, query, updateDoc, where } from "firebase/firestore";
 import { db, useUser } from "@/lib/firebase";
+import { mediaUrl } from "@/lib/media";
 import type { Product, Store } from "@/lib/store-types";
 import ProductCard from "@/components/store/ProductCard";
 import { whatsappLink } from "@/components/store/format";
@@ -43,7 +44,7 @@ export default function StorePage() {
     <div className="space-y-6">
       <header className="flex flex-col gap-4 rounded-lg border border-black/10 p-4 sm:flex-row sm:items-center dark:border-white/10">
         {s.logoURL ? (
-          <img src={s.logoURL} alt={`${s.name} logo`} className="h-16 w-16 rounded-lg object-cover" />
+          <img src={mediaUrl(s.logoURL, { width: 64 })} alt={`${s.name} logo`} width={64} height={64} className="h-16 w-16 rounded-lg object-cover" />
         ) : (
           <div className="flex h-16 w-16 items-center justify-center rounded-lg bg-orange-600 text-2xl font-bold text-white">
             {s.name.charAt(0).toUpperCase()}

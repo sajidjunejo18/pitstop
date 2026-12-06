@@ -5,7 +5,8 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { addDoc, collection, serverTimestamp } from "firebase/firestore";
 import { db, useUser } from "@/lib/firebase";
-import { uploadImage } from "@/lib/upload";
+import { uploadImages } from "@/lib/upload";
+import { mediaUrl } from "@/lib/media";
 import { BIKES } from "@/lib/bikes";
 import { SKILLS } from "@/lib/skills";
 import { PART_TYPES } from "@/lib/partTypes";
@@ -72,7 +73,7 @@ function PostForm({ profile }: { profile: UserProfile }) {
     setError("");
     try {
       const picked = Array.from(files).slice(0, MAX_PHOTOS - photos.length);
-      const urls = await Promise.all(picked.map((f) => uploadImage(f, "posts", profile.uid)));
+      const urls = await uploadImages(picked, "posts");
       setPhotos((p) => [...p, ...urls]);
     } catch (e) {
       setError(`Photo upload failed: ${(e as Error).message}`);
@@ -218,7 +219,7 @@ function PostForm({ profile }: { profile: UserProfile }) {
         <div className="flex flex-wrap gap-2">
           {photos.map((url) => (
             // eslint-disable-next-line @next/next/no-img-element
-            <img key={url} src={url} alt="" className="h-20 w-20 rounded-md object-cover" />
+            <img key={url} src={mediaUrl(url, { width: 80 })} alt="" className="h-20 w-20 rounded-md object-cover" />
           ))}
           {photos.length < MAX_PHOTOS && (
             <label className="flex h-20 w-20 cursor-pointer items-center justify-center rounded-md border border-dashed border-black/25 text-xs text-foreground/60 dark:border-white/25">

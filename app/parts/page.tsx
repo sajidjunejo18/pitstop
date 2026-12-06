@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { collection, limit, query, where, type QueryConstraint } from "firebase/firestore";
+import { collection, limit, orderBy, query, where, type QueryConstraint } from "firebase/firestore";
 import { db, useUser } from "@/lib/firebase";
 import { BIKES } from "@/lib/bikes";
 import { PART_TYPES } from "@/lib/partTypes";
@@ -20,10 +20,11 @@ export default function PartsPage() {
     const filters: QueryConstraint[] = [where("status", "==", "active")];
     if (bikeKey) filters.push(where("bikeKeys", "array-contains", bikeKey));
     if (partType) filters.push(where("partType", "==", partType));
-    return query(collection(db, "products"), ...filters, limit(60));
+    // Newest 60 first, ordered by Firestore (not the client), so new listings are never cut off.
+    return query(collection(db, "products"), ...filters, orderBy("createdAt", "desc"), limit(60));
   });
 
-  const products = [...docs].sort((a, b) => (b.createdAt?.toMillis() ?? 0) - (a.createdAt?.toMillis() ?? 0));
+  const products = docs;
 
   return (
     <div className="space-y-6">

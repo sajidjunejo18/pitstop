@@ -1,4 +1,4 @@
-/* eslint-disable @next/next/no-img-element -- photo previews from Firebase Storage URLs */
+/* eslint-disable @next/next/no-img-element -- photo previews from R2 media URLs */
 "use client";
 
 import { useState } from "react";
@@ -7,9 +7,12 @@ import { addDoc, collection, doc, serverTimestamp } from "firebase/firestore";
 import { db, useUser } from "@/lib/firebase";
 import { BIKES } from "@/lib/bikes";
 import { PART_TYPES } from "@/lib/partTypes";
-import { CONDITIONS, type ProductCondition, type Store } from "@/lib/store-types";
+import { CONDITIONS, type ProductCondition, type ProductVideo, type Store } from "@/lib/store-types";
+import { uploadImages, uploadVideo } from "@/lib/upload";
+import { mediaUrl } from "@/lib/media";
+import { MAX_VIDEO_SECONDS } from "@/lib/media-rules";
 import { formatRs } from "@/components/store/format";
-import { uploadImages, usePricing } from "@/components/store/hooks";
+import { usePricing } from "@/components/store/hooks";
 import { useLiveDoc } from "@/components/store/live";
 import { Field, Gate, btnPrimary, inputCls } from "@/components/store/ui";
 
@@ -46,7 +49,9 @@ function ProductForm({ uid, store }: { uid: string; store: Store }) {
   const [condition, setCondition] = useState<ProductCondition>("new_genuine");
   const [price, setPrice] = useState("");
   const [photos, setPhotos] = useState<string[]>([]);
+  const [video, setVideo] = useState<ProductVideo | null>(null);
   const [uploading, setUploading] = useState(false);
+  const [uploadingVideo, setUploadingVideo] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
@@ -56,9 +61,7 @@ function ProductForm({ uid, store }: { uid: string; store: Store }) {
     !partType && "a part type",
     bikeKeys.length === 0 && "at least one compatible bike",
     !(priceNumber > 0) && "a price",
-    // Photos are optional for now: the shared Firebase project is on the free
-    // Spark plan, where Storage uploads are refused. Products without photos
-    // show a part-type tile instead. Make this required again after Blaze.
+    photos.length === 0 && "at least one photo",
   ].filter(Boolean) as string[];
 
   const toggleBike = (key: string) =>
@@ -71,12 +74,26 @@ function ProductForm({ uid, store }: { uid: string; store: Store }) {
     setUploading(true);
     setError("");
     try {
-      const urls = await uploadImages(picked, `products/${uid}`);
+      const urls = await uploadImages(picked, "products");
       setPhotos((p) => [...p, ...urls]);
     } catch (e) {
       setError(`Photo upload failed: ${(e as Error).message}`);
     } finally {
       setUploading(false);
+    }
+  }
+
+  async function addVideo(files: FileList | null) {
+    const file = files?.[0];
+    if (!file) return;
+    setUploadingVideo(true);
+    setError("");
+    try {
+      setVideo(await uploadVideo(file));
+    } catch (e) {
+      setError(`Video upload failed: ${(e as Error).message}`);
+    } finally {
+      setUploadingVideo(false);
     }
   }
 
@@ -96,6 +113,7 @@ function ProductForm({ uid, store }: { uid: string; store: Store }) {
         condition,
         price: Math.round(priceNumber),
         photos,
+        videos: video ? [video] : [],
         status: "active",
         createdAt: serverTimestamp(),
       });
@@ -175,13 +193,10 @@ function ProductForm({ uid, store }: { uid: string; store: Store }) {
           </div>
         </Field>
 
-        <Field
-          label={`Photos (optional, up to ${MAX_PHOTOS})`}
-          hint="Photo uploads need Firebase Storage (Blaze plan). Without a photo, the product shows its part type."
-        >
+        <Field label={`Photos (at least 1, up to ${MAX_PHOTOS})`} hint="Clear photos of the actual part sell faster. Large photos are shrunk before upload.">
           <div className="flex flex-wrap items-center gap-3">
             {photos.map((url) => (
-              <img key={url} src={url} alt="Product" className="h-20 w-20 rounded-md object-cover" />
+              <img key={url} src={mediaUrl(url, { width: 80 })} alt="Product" className="h-20 w-20 rounded-md object-cover" />
             ))}
             {photos.length < MAX_PHOTOS ? (
               <input type="file" accept="image/*" multiple disabled={uploading} onChange={(e) => addPhotos(e.target.files)} className="text-sm" />
@@ -189,12 +204,31 @@ function ProductForm({ uid, store }: { uid: string; store: Store }) {
             {uploading ? <span className="text-sm text-foreground/60">Uploading…</span> : null}
           </div>
         </Field>
+
+        <Field
+          label={`Review video (optional, up to ${MAX_VIDEO_SECONDS} seconds)`}
+          hint="Show the part from every side, or fitted on a bike. MP4 or WebM, under 50 MB."
+        >
+          <div className="flex flex-wrap items-center gap-3">
+            {video ? (
+              <>
+                <video src={video.url} controls preload="metadata" className="h-32 rounded-md bg-black" />
+                <button type="button" className="text-sm text-red-600 hover:underline" onClick={() => setVideo(null)}>
+                  Remove
+                </button>
+              </>
+            ) : (
+              <input type="file" accept="video/mp4,video/webm" disabled={uploadingVideo} onChange={(e) => addVideo(e.target.files)} className="text-sm" />
+            )}
+            {uploadingVideo ? <span className="text-sm text-foreground/60">Uploading video…</span> : null}
+          </div>
+        </Field>
       </div>
 
       {error ? <p className="text-sm text-red-600">{error}</p> : null}
       {problems.length ? <p className="text-sm text-foreground/60">Still needed: {problems.join(", ")}.</p> : null}
 
-      <button className={btnPrimary} disabled={saving || uploading || problems.length > 0} onClick={save}>
+      <button className={btnPrimary} disabled={saving || uploading || uploadingVideo || problems.length > 0} onClick={save}>
         {saving ? "Listing…" : `List product (${formatRs(pricing.productFee)})`}
       </button>
     </div>

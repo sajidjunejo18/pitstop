@@ -29,6 +29,16 @@ if (typeof serviceAccount.private_key === "string") {
 initializeApp({ credential: cert(serviceAccount) });
 const db = getFirestore();
 
+// Demo product photos uploaded by `npm run seed-media` (one per part type).
+// Without NEXT_PUBLIC_MEDIA_BASE_URL, products get no photo and show a part-type tile.
+const MEDIA_BASE = (process.env.NEXT_PUBLIC_MEDIA_BASE_URL ?? "").replace(/\/+$/, "");
+const SEED_PHOTO_TYPES = new Set([
+  "headlight", "tail_light", "indicators", "brake_pads", "chain_sprocket", "tyre",
+  "battery", "air_filter", "oil_filter", "mirrors", "body_panels", "exhaust",
+]);
+const seedPhotos = (partType: string): string[] =>
+  MEDIA_BASE && SEED_PHOTO_TYPES.has(partType) ? [`${MEDIA_BASE}/seed/products/${partType}.webp`] : [];
+
 // Spread createdAt over the last few hours so ordering looks natural and
 // everything falls inside the current billing month.
 const now = Date.now();
@@ -358,7 +368,7 @@ async function main() {
       bikeKeys: p.bikeKeys,
       condition: p.condition,
       price: p.price,
-      photos: [],
+      photos: seedPhotos(p.partType),
       status: "active",
       createdAt: minutesAgo(30 + i * 7),
     });

@@ -1,4 +1,4 @@
-/* eslint-disable @next/next/no-img-element -- logo preview from a Firebase Storage URL */
+/* eslint-disable @next/next/no-img-element -- logo preview from an R2 media URL */
 "use client";
 
 import { useState } from "react";
@@ -8,7 +8,9 @@ import { db, useUser } from "@/lib/firebase";
 import { CITIES, normalizeWhatsapp, type UserProfile } from "@/lib/types";
 import type { Store } from "@/lib/store-types";
 import { formatRs } from "@/components/store/format";
-import { uploadImages, usePricing } from "@/components/store/hooks";
+import { usePricing } from "@/components/store/hooks";
+import { uploadImage } from "@/lib/upload";
+import { mediaUrl } from "@/lib/media";
 import { useLiveDoc } from "@/components/store/live";
 import { Field, Gate, btnPrimary, btnSecondary, inputCls } from "@/components/store/ui";
 
@@ -57,7 +59,7 @@ function StoreForm({ uid, profile, store }: { uid: string; profile: UserProfile;
     setUploading(true);
     setError("");
     try {
-      const [url] = await uploadImages([file], `stores/${uid}`);
+      const url = await uploadImage(file, "stores");
       setLogoURL(url);
     } catch (e) {
       setError(`Logo upload failed: ${(e as Error).message}`);
@@ -123,7 +125,7 @@ function StoreForm({ uid, profile, store }: { uid: string; profile: UserProfile;
         </Field>
         <Field label="Logo (optional)">
           <div className="flex items-center gap-3">
-            {logoURL ? <img src={logoURL} alt="Store logo" className="h-14 w-14 rounded-md object-cover" /> : null}
+            {logoURL ? <img src={mediaUrl(logoURL, { width: 56 })} alt="Store logo" className="h-14 w-14 rounded-md object-cover" /> : null}
             <input type="file" accept="image/*" disabled={uploading} onChange={(e) => uploadLogo(e.target.files)} className="text-sm" />
             {uploading ? <span className="text-sm text-foreground/60">Uploading…</span> : null}
           </div>

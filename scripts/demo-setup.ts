@@ -23,6 +23,16 @@ if (typeof sa.private_key === "string") sa.private_key = sa.private_key.replace(
 initializeApp({ credential: cert(sa) });
 const db = getFirestore();
 
+// Demo product photos uploaded by `npm run seed-media` (one per part type).
+// Without NEXT_PUBLIC_MEDIA_BASE_URL, products get no photo and show a part-type tile.
+const MEDIA_BASE = (process.env.NEXT_PUBLIC_MEDIA_BASE_URL ?? "").replace(/\/+$/, "");
+const SEED_PHOTO_TYPES = new Set([
+  "headlight", "tail_light", "indicators", "brake_pads", "chain_sprocket", "tyre",
+  "battery", "air_filter", "oil_filter", "mirrors", "body_panels", "exhaust",
+]);
+const seedPhotos = (partType: string): string[] =>
+  MEDIA_BASE && SEED_PHOTO_TYPES.has(partType) ? [`${MEDIA_BASE}/seed/products/${partType}.webp`] : [];
+
 const SEED_IDS = new Set([
   "rider1", "rider2", "detailer-lhr", "tuner-lhr", "general-lhr", "general-khi",
   "electric-khi", "detailer-isb", "store1", "store2", "store3",
@@ -71,7 +81,7 @@ async function main() {
           city: store.city,
           whatsapp: store.whatsapp,
           ...pr,
-          photos: [],
+          photos: seedPhotos(pr.partType),
           status: "active",
           createdAt: now(),
         });

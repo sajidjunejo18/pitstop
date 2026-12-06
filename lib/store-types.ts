@@ -30,6 +30,17 @@ export interface Store {
   createdAt: Timestamp | null;
 }
 
+/**
+ * A short review video. "r2" is a plain MP4/WebM file in Cloudflare R2;
+ * "stream" is reserved for Cloudflare Stream (HLS) when video volume grows.
+ */
+export interface ProductVideo {
+  url: string;
+  posterUrl?: string;
+  durationSec: number;
+  provider: "r2" | "stream";
+}
+
 export interface Product {
   id: string;
   storeId: string;
@@ -42,6 +53,8 @@ export interface Product {
   condition: ProductCondition;
   price: number;
   photos: string[];
+  /** Optional; products listed before videos existed have none. */
+  videos?: ProductVideo[];
   status: ProductStatus;
   createdAt: Timestamp | null;
 }
